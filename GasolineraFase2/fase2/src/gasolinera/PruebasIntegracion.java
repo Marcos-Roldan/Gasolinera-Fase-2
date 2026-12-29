@@ -48,7 +48,7 @@ public class PruebasIntegracion {
                     new BigDecimal("10.000"), "ENVASADO", "Caja", null,
                     1, new BigDecimal("-1.000"), 2);
             fail("Debía fallar por CHECK chk_precio_compra");
-        } catch (SQLException esperado) {
+        } catch (ReglaException esperado) {
             assertEquals(productosAntes, Servicios.listarProductos().size());
         }
     }
