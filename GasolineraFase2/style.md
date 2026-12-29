@@ -1,37 +1,42 @@
 # style.md — Cómo trabajo yo en este proyecto
 
-Este fichero está en la raíz de `RA2-JDBC/`, junto a `AGENTS.md`, `CONTEXT.md`, `CONTEXT2.md` y `README.md`. Resume mis decisiones y mi forma de trabajar para que la IA pueda seguir el mismo estilo.
+Este fichero está en la raíz de `GasolineraFase2/`, junto a `AGENTS.md`, `CONTEXT.md`, `CONTEXT2.md`, `README.md` y `MEMORIA.md`. Resume mis decisiones y mi forma de trabajar.
 
 ## Dónde están mis archivos
 
-AGENTS.md` -> Raíz de `RA2-JDBC/` Reglas, entorno, permisos y decisiones corregidas 
-CONTEXT.md` -> Raíz de `RA2-JDBC/` Estructura del proyecto, capas y flujo de exportación 
-CONTEXT2.md` -> Raíz de `RA2-JDBC/` Correcciones aplicadas, clases añadidas y qué queda pendiente.
-style.md` -> Raíz de `RA2-JDBC/` Este resumen de cómo trabajo 
-README.md` -> Raíz de `RA2-JDBC/` Pendiente de contenido propio 
-src/model/CONTEXT2.md.txt` -> `src/model/` Borrado porque estaba mal, solo tenía las tablas de cómo se organizaba la carpeta.
+- `AGENTS.md` → raíz: reglas, entorno, permisos y decisiones corregidas.
+- `CONTEXT.md` → raíz: estructura real, capas y flujos.
+- `CONTEXT2.md` → raíz: correcciones aplicadas, mejoras de la Fase 1 y pendientes.
+- `style.md` → raíz: este resumen.
+- `README.md` → raíz: guía rápida para arrancar.
+- `MEMORIA.md` → raíz: catálogo de historias, casos de uso y requisitos JDBC.
+- `src/model/CONTEXT2.md.txt` → borrado: era solo un borrador antiguo con propuestas de subpaquetes que no se aplicaron.
 
-El código va en `src/` y `src/model/`, los scripts en `sql/`, y los archivos generados en `datos/` (clientes.json y pagos.json).
+El código de la Fase 1 está en `src/` y `src/model/`, sus scripts en `sql/` y los JSON generados en `datos/`. El código nuevo de la Fase 2 está en `fase2/` (`src/gasolinera/`, `sql/`, `lib/`, `config/` y los `.bat`).
 
 ## Cómo organizo el proyecto
 
-- Trabajo por capas separadas: **SQLite** (`gasolinera.db` + scripts), **Java** (menú, DAO, modelo), **almacenamiento** (JSON/CSV) y **documentación** en la raíz.
-- Hay una única conexión compartida (`ConexionUnica`). Las clases JSON y CSV no abren conexiones: solo manejan ficheros.
-- El acceso a datos va siempre por DAO. El flujo correcto es SQLite → DAO → exportador JSON → `datos/clientes.json` y `datos/pagos.json`, ordenados.
-- Los CSV (`clientes.csv`, `pagos_repostajes.csv`) son el origen, es simplemente el lugar de donde salen los datos para luego guardarlos en otro sitio; `Traductora` los migra a JSON al arrancar si hace falta. Se leen desde la raíz, no desde `datos/`.
-- SQLite aporta las restricciones (`CHECK`, `FOREIGN KEY`) y el trigger `trg_historial_precio`. Los triggers no crean tablas ni sustituyen a las transacciones.
+- Trabajo por capas separadas: **interfaz** (`Main`), **lógica de negocio** (`Servicios` + `ReglasNegocio`), **persistencia** (`GasolineraDAO`), **modelo** (`modelo/`) y **documentación** en la raíz.
+- El menú no contiene SQL ni reglas de negocio; solo lee datos y muestra resultados.
+- Una regla = un único método en `ReglasNegocio`. Si dos operaciones necesitan el mismo control, llaman al mismo método.
+- Todo el SQL va en `GasolineraDAO`, con valores parametrizados (`PreparedStatement`), `try-with-resources` y la `Connection` recibida como parámetro.
+- Las operaciones de varios pasos (altas conjuntas, pagos, devoluciones) se hacen dentro de una transacción en `Servicios`: `commit` si todo sale bien, `rollback` si falla cualquier paso.
+- MySQL pone las restricciones (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK`) y los triggers (`trg_historial_precio`, `trg_pago_no_excede_venta`, `trg_devolucion_no_excede_linea`); Java pone los controles con mensajes claros y el bloqueo `SELECT ... FOR UPDATE`.
+- Los CSV (`clientes.csv`, `pagos_repostajes.csv`) siguen en la raíz; `Traductora` los migra a `datos/*.json` al arrancar la Fase 1 si no hay JSON.
 
 ## Cómo escribo el código
 
-- Los modelos son clases normales de JAVA en `src/model/` que representan los datos de cada entidad del programa (atributos, constructor, getters/setters y toString()`.
-- Nombres y comentarios en español, con los bloques `// ATRIBUTOS`, `// CONSTRUCTOR`, `// GETTERS Y SETTERS` y `// STRING`.
-- Prefiero bucles clásicos para ordenar en los DAO, y métodos con nombres en español (`AltaCliente`, `ListarCliente`, `ConsultarPagos`).
+- Nombres y comentarios en español, con los bloques `// ATRIBUTOS`, `// CONSTRUCTOR`, `// GETTERS Y SETTERS` y `// STRING` en los modelos.
+- Dinero y cantidades con `BigDecimal`, nunca `double` (evita errores de redondeo).
+- Métodos con nombres en español (`cambiarPrecio`, `registrarDevolucion`, `bajaUltimoSurtidor`...).
+- Constantes de consulta (`SQL_LISTAR_*`) en el DAO para los listados del menú; nunca concateno texto escrito por el usuario en una consulta SQL.
 - Conservo las clases originales aunque añada una versión corregida; no borro trabajo previo sin preguntar.
-- Mantengo la documentación limpia y pongo los fallos o cambios que voy corrigiendo.
+- Mantengo la documentación limpia y escribo los fallos y cambios que voy corrigiendo en `CONTEXT2.md`.
 
 ## Cómo trabajo contigo
 
 - Si hay duda o contradicción entre la documentación y el código, quiero que me lo preguntes o me lo corrijas, y que quede escrito en `CONTEXT2.md`.
 - Si digo «no hagas nada» o «deshaz lo hecho», revierte tus cambios y espera confirmación antes de continuar.
 - Cuando pida documentación, suelo dictar yo el contenido: añade solo lo que falte para entender, sin reescribir lo que ya está bien.
-- Prefiero que los cambios sean pequeños y verificables; dime qué has tocado y qué queda pendiente al final.
+- Prefiero cambios pequeños y verificables: dime qué has tocado y qué queda pendiente al final.
+- Para explicar una operación en clase, sigo siempre la misma ruta: opción del menú → método de `Servicios` → regla de `ReglasNegocio` → método de `GasolineraDAO` → qué hace MySQL (restricción/trigger/transacción) → mensaje que ve el usuario.

@@ -1,41 +1,57 @@
-AGENTS.md — Proyecto Gasolinera JDBC
+# AGENTS.md — Gasolinera Fase 2 (MySQL + JDBC)
 
-OBJETIVO
+## OBJETIVO
 
-Hacer una aplicación en JAVA para programar una gasolinera, que está conectada a SQLite mediante JDBC, usando el patrón DAO y trabajo con datos en JSON y CSV.
+Hacer el caso práctico de **Gasolinera con MySQL — Fase 2 (2º DAM, RA2)**: desde un menú de terminal reproducir los escenarios de negocio de la Fase 1 sin ejecutar SQL a mano, usando Java + JDBC sobre MySQL, con DAO, servicios, reglas de negocio reutilizables, transacciones, procedimiento almacenado y triggers.
 
-INSTRUCCIONES
+Se **conserva intacto** el trabajo de la Fase 1 (SQLite, JSON y CSV) en la raíz. Todo lo nuevo de la Fase 2 está en `fase2/`.
 
-1. Cargo y dejo configurado el proyecto y el driver JDBC en el entorno de desarrollo.
-2. Ejecuto cada uno de los scripts SQL (01_esquema.sql, 02_triggers.sql, 03_datos.sql, 04_comprobaciones.sql) sobre `gasolinera.db`(es la base de datos SQLite a la que conecta la aplicación Java). Los scripts están en sintaxis SQLite. Los triggers no crea tablas sino que reacciona cuando ocurre algo en una tabla que ya existe: `trg_historial_precio` registra automáticamente los cambios de `precio_venta` en la tabla `historial_precio`.
-3. Utilizar y probar las clases de almacenamiento en JSON y CSV: comprobar que los DAO obtienen los datos de SQLite, que la exportación genera `datos/clientes.json` y `datos/pagos.json` ordenados, y que la migración desde CSV funciona.
-4. Ante cualquier duda o contradicción entre la documentación y el código, la IA debe preguntarme o corregirme, y dejar constancia de la corrección en `CONTEXT2.md`.
+## INSTRUCCIONES
 
-ENTORNO DE DESARROLLO
+1. Cargo y dejo configurado el conector de MySQL (`fase2/lib/mysql-connector-j-26.7.0.jar`) **sin guardar credenciales en Git**: copio `fase2/config/config.properties.example` a `fase2/config/config.properties` (ignorado por `.gitignore`) o uso las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`.
+2. Preparo la base de datos de pruebas separada ejecutando `fase2/preparar_bd.bat` (`gasolinera.PrepararBD`). Ese mismo comando vuelve a dejar la BD en su estado inicial cuando haga falta.
+3. Arranco el menú con `fase2/ejecutar_app.bat` (`gasolinera.Main`) y compruebo los escenarios desde las opciones 1–24.
+4. Ejecuto la batería JUnit con `fase2/pruebas.bat` (`gasolinera.PruebasIntegracion`) para verificar reglas, triggers, transacciones y concurrencia.
+5. Ante cualquier duda o contradicción entre documentación y código, me lo pregunto o lo corrijo, y dejo constancia en `CONTEXT2.md`.
 
-- Lenguaje: Java 21.
-- Base de datos: SQLite (`gasolinera.db`)
-- Conectividad: `sqlite-jdbc-3.45.1.0.jar`. Dependencia obligatoria: `slf4j-api` (es portable y ordenado, permite cambiar de BBDD o actualizar el driver sin volver a poner el código de JAVA); sin ella el driver no se inicializa.
-- IDE: IntelliJ IDEA.
+## ENTORNO DE DESARROLLO
 
-PERMISOS
+- Lenguaje: Java 21 o superior (compilado con JDK 25).
+- Base de datos de la Fase 2: **MySQL 8.0.16+** (necesario para que se apliquen los `CHECK`), BD de pruebas `gasolinera_test` por defecto.
+- Conector: `fase2/lib/mysql-connector-j-26.7.0.jar`. Pruebas: `junit-4.13.2.jar` + `hamcrest-core-1.3.jar`.
+- IDE: IntelliJ IDEA o terminal de Windows (los `.bat` compilan y lanzan todo).
+- Fase 1 (conservada): SQLite `gasolinera.db`, `sqlite-jdbc-3.45.1.0.jar`, ficheros JSON/CSV. El `slf4j-api-2.0.13.jar` es opcional para logging; **no** es obligatorio para que arranque el driver (corrección registrada en `CONTEXT2.md`).
 
-- Leer, escribir y ejecutar archivos y trabajar (me refiero a conectarme con la BBDD SQlite) con la base de datos SQLite
-- Acceso a los datos (leer, escribir, ejecutar, ...) solo a través del patrón DAO.
-- Lectura y escritura de `datos/*.json` y de los ficheros CSV (`clientes.csv`, `pagos_repostajes.csv`). Solo de JSON y CSV, de SQLite no tiene permisos.
+## ARQUITECTURA (CAPAS)
 
-DECISIONES CORREGIDAS (preguntas y respuestas)
+```
+Main (menú)  ->  Servicios (lógica + transacciones)  ->  ReglasNegocio (reglas reutilizables)
+                                                    ->  GasolineraDAO (único código JDBC)  ->  MySQL
+```
 
-1. Exportar de SQLite a JSON: primero un DAO (como ClienteDAOSQLite o PagosDAOSQLite) pide los datos a SQLite y SQLite se los devuelve. Después, ExportadorSQLiteJSON recoge esos datos y AlmacenamientoJSONMasivo los escribe ordenados en clientes.json y pagos.json. Antes los DAO hacían también la escritura en JSON; ahora cada clase tiene que hacer una cosa.
-Migrar de CSV a JSON: los archivos CSV (clientes.csv, pagos_repostajes.csv) los lee y transforma a formato JSON la clase Traductora.
+- `Main`: solo recoge datos y muestra resultados. Un único `Scanner`.
+- `Servicios`: coordina varias operaciones en una transacción (`commit`/`rollback`), llama al procedimiento almacenado y ejecuta las demostraciones del enunciado.
+- `ReglasNegocio`: una única implementación por regla (último surtidor, último acuerdo, ciclos de supervisión, solapamiento de periodos, suma de pagos, devoluciones acumuladas y límite por empleado).
+- `GasolineraDAO`: todo el SQL con `PreparedStatement` y `try-with-resources`; la `Connection` la recibe de `Servicios`.
+- `PrepararBD`: utilidad Java que ejecuta los scripts DDL y deja la BD de pruebas en su estado inicial.
 
-2. Gestión de la conexión. Una única CONEXIÓN (ConexionUnica.java) compartida durante todo el programa. JDBC la usa para consultar; las clases JSON y CSV no necesitan conexión porque solo manejan ficheros. No se abre una conexión nueva por cada consulta.
+## PERMISOS
 
-Lo que ya está funcionando y lo que falta por terminar o arreglar está apuntado en CONTEXT2.md.
+- Leer, escribir y ejecutar archivos del proyecto y conectarme a la BD de pruebas de MySQL.
+- Acceso a datos **solo a través del DAO**; el menú y las reglas no ejecutan SQL.
+- No guardar contraseñas en Git ni modificar `config.properties` en el repositorio.
+- No borrar ni reescribir las clases/scripts originales de la Fase 1 sin preguntar.
 
-ARCHIVOS DE TRABAJO Y ESTILO
+## DECISIONES CORREGIDAS (preguntas y respuestas)
 
-- `AGENTS.md`, `CONTEXT.md`, `CONTEXT2.md`, `style.md` y `README.md` están en la raíz de `RA2-JDBC/`. El borrador antiguo `src/model/CONTEXT2.md.txt` no está vigente (lo he borrado).
-- `style.md` resume cómo trabajo: organizació, estilo del código y forma de revisar los cambios. Léelo antes de proponer nada.
-- Si digo «no hagas nada» o «deshaz lo hecho», revierte tus cambios y espera confirmación antes de continuar.
-- Cuando pida documentación, suelo dictar yo el contenido: añade solo lo que falte para entender, sin reescribir lo que ya está bien.
+1. **Motor de la Fase 2:** MySQL, no SQLite. SQLite queda como trabajo de la Fase 1 y se conserva para las funcionalidades JSON/CSV.
+2. **Conexión:** en la Fase 2 cada transacción abre su `Connection` con `try-with-resources` (necesario para probar concurrencia con dos conexiones independientes); en la Fase 1 se mantuvo `ConexionUnica` para no borrar código previo.
+3. **Dónde viven los controles:** MySQL aporta `PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK` y los triggers (`trg_historial_precio`, `trg_pago_no_excede_venta`, `trg_devolucion_no_excede_linea`); Java aporta las reglas con mensajes claros, el bloqueo `SELECT ... FOR UPDATE` para simultaneidad y la coordinación de altas conjuntas. Matriz completa en `MEMORIA.md`.
+4. **Procedimiento almacenado:** `sp_resumen_ticket` devuelve total de líneas, total pagado, pendiente y estado de un ticket; se llama con `CallableStatement` desde la opción 15.
+
+## DOCUMENTACIÓN Y TRATO
+
+- `AGENTS.md` manda; `CONTEXT.md` explica la estructura; `CONTEXT2.md` registra correcciones y mejoras; `style.md` resume el estilo; `MEMORIA.md` contiene el catálogo de historias, 5 casos de uso y la comprobación de los requisitos JDBC. Están en la raíz de `GasolineraFase2/`.
+- Si digo «no hagas nada» o «deshaz lo hecho», revierto mis cambios y espero confirmación antes de continuar.
+- Cuando pida documentación, suelo dictar yo el contenido: añado solo lo que falte para entender, sin reescribir lo que ya está bien.
+- Al terminar digo qué he tocado y qué queda pendiente.
