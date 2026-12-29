@@ -34,7 +34,8 @@ Crea `gasolinera_test`, ejecuta `01_esquema.sql`, `02_triggers.sql`, `03_procedi
 ## 3. Arrancar el menú y las pruebas
 
 - `fase2/ejecutar_app.bat` → menú (`gasolinera.Main`), opciones 1–24.
-- `fase2/pruebas.bat` → batería JUnit 4 (`gasolinera.PruebasIntegracion`), reinicia la BD antes de cada prueba.
+- `fase2/interfaz_swing.bat` → **extras: interfaz gráfica Swing** (`gasolinera.VentanaGasolinera`), 4 pestañas que reutilizan `Servicios` sin duplicar lógica.
+- `fase2/pruebas.bat` → **extra: batería JUnit 4** (`gasolinera.PruebasIntegracion`), 17 pruebas, reinicia la BD antes de cada una.
 
 ## 4. Comprobar los CSV y JSON de la Fase 1 (conservados)
 

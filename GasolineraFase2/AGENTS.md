@@ -11,7 +11,7 @@ Se **conserva intacto** el trabajo de la Fase 1 (SQLite, JSON y CSV) en la raíz
 1. Cargo y dejo configurado el conector de MySQL (`fase2/lib/mysql-connector-j-26.7.0.jar`) **sin guardar credenciales en Git**: copio `fase2/config/config.properties.example` a `fase2/config/config.properties` (ignorado por `.gitignore`) o uso las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`.
 2. Preparo la base de datos de pruebas separada ejecutando `fase2/preparar_bd.bat` (`gasolinera.PrepararBD`). Ese mismo comando vuelve a dejar la BD en su estado inicial cuando haga falta.
 3. Arranco el menú con `fase2/ejecutar_app.bat` (`gasolinera.Main`) y compruebo los escenarios desde las opciones 1–24.
-4. Ejecuto la batería JUnit con `fase2/pruebas.bat` (`gasolinera.PruebasIntegracion`) para verificar reglas, triggers, transacciones y concurrencia.
+4. Ejecuto la batería JUnit con `fase2/pruebas.bat` (`gasolinera.PruebasIntegracion`) para verificar reglas, triggers, transacciones y concurrencia, y puedo abrir la interfaz Swing con `fase2/interfaz_swing.bat` (`gasolinera.VentanaGasolinera`), que reutiliza los mismos servicios.
 5. Ante cualquier duda o contradicción entre documentación y código, me lo pregunto o lo corrijo, y dejo constancia en `CONTEXT2.md`.
 
 ## ENTORNO DE DESARROLLO

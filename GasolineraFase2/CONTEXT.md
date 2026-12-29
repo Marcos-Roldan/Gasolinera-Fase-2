@@ -21,7 +21,7 @@ GasolineraFase2/
 │   ├── ExportadorSQLiteJSON.java, Traductora.java, Almacenamiento*.java, ...
 │   └── model/                                # Modelos de la Fase 1 (planos, sin subpaquetes)
 └── fase2/                                    # FASE 2 (MySQL + JDBC) — trabajo nuevo
-    ├── preparar_bd.bat, ejecutar_app.bat, pruebas.bat
+    ├── preparar_bd.bat, ejecutar_app.bat, pruebas.bat, interfaz_swing.bat
     ├── config/config.properties.example      # Plantilla sin credenciales
     ├── lib/                                  # mysql-connector-j, junit, hamcrest
     ├── sql/
@@ -38,6 +38,7 @@ GasolineraFase2/
         ├── ReglasNegocio.java                # Reglas reutilizables + FOR UPDATE
         ├── ReglaException.java               # Rechazos con mensaje para el usuario
         ├── Servicios.java                    # Lógica de negocio, transacciones y demos del PDF
+        ├── VentanaGasolinera.java            # Interfaz Swing (4 pestañas, reutiliza Servicios)
         ├── PruebasIntegracion.java           # JUnit 4 sobre la BD de pruebas
         └── modelo/                           # Producto, Venta, LineaVenta, Pago, HistorialPrecio
 ```
@@ -48,7 +49,7 @@ GasolineraFase2/
 - **Persistencia:** `GasolineraDAO` es el único sitio con SQL. Recibe la `Connection` del servicio, usa `PreparedStatement` y try-with-resources, y reconstruye una `Venta` con sus líneas y pagos desde varias filas usando `Map` por id (`buscarVentaConDetalle`).
 - **Reglas:** `ReglasNegocio` concentra cada control en un único método para no duplicar lógica.
 - **Servicios:** `Servicios` abre la conexión, desactiva `autocommit`, ejecuta DAO + reglas, hace `commit` o `rollback` y devuelve el resultado al menú.
-- **Interfaz:** `Main` recoge datos con un único `Scanner`, llama a `Servicios` y muestra los mensajes o los rechazos (`ReglaException`).
+- **Interfaz:** dos vistas sobre los mismos servicios: `Main` (menú de terminal con un único `Scanner`) y `VentanaGasolinera` (interfaz Swing con 4 pestañas). Ambas muestran los mensajes o los rechazos (`ReglaException`) sin contener SQL ni reglas de negocio.
 
 ## Capas de la Fase 1 (conservadas)
 
