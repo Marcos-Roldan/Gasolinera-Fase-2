@@ -51,12 +51,12 @@ Para cada mejora: identificador, dónde está el cambio, cómo comprobarlo y res
 1. **Ejecutar `fase2/preparar_bd.bat`, `fase2/ejecutar_app.bat` y `fase2/pruebas.bat` con un servidor MySQL 8.0.16+ arrancado** y anotar los resultados reales en la tabla M1–M9.
 2. Crear el repositorio Git (esta carpeta todavía no lo es), hacer commit del proyecto y subir el **hash del commit** a la aula virtual (según apartado 7 del PDF).
 3. Repasar los pendientes de la Fase 1 (C9, C12) si se quiere limpiar también el código antiguo.
-4. Extra opcional de interfaz gráfica (Swing) no implementado; sí está implementado el extra de **pruebas automatizadas JUnit 4** (1,5 puntos).
+4. Los **dos extras opcionales están implementados**: pruebas automatizadas JUnit 4 (1,5 puntos, 17 tests) e **interfaz gráfica Swing** (1 punto, `VentanaGasolinera` con 4 pestañas que reutiliza `Servicios`). Queda ejecutarlos contra MySQL real para anotar los resultados y valorar la cobertura funcional de la interfaz.
 
 ## 5. Orden recomendado de ejecución
 
 1. Copiar `fase2/config/config.properties.example` a `fase2/config/config.properties` y rellenar usuario/contraseña.
 2. `fase2\preparar_bd.bat` → crea `gasolinera_test` con esquema, triggers, procedimiento y datos.
 3. `fase2\pruebas.bat` → ejecuta los 17 tests JUnit sobre esa BD de pruebas.
-4. `fase2\ejecutar_app.bat` → menú para demostrar los escenarios y las demos 16 y 18.
+4. `fase2\ejecutar_app.bat` → menú para demostrar los escenarios y las demos 16 y 18; `fase2\interfaz_swing.bat` → misma funcionalidad en ventana Swing.
 5. Para volver al estado inicial en cualquier momento: repetir el paso 2.

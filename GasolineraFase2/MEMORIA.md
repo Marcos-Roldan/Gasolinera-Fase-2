@@ -232,7 +232,7 @@ Todas las operaciones pasan por las mismas capas: `Main` (menú) → `Servicios`
 
 El detalle (ID, dónde, cómo comprobarlo y resultado) está en `CONTEXT2.md` apartado 2, tabla M1–M9. Resumen: altas conjuntas, último surtidor, último acuerdo, ciclos de supervisión, solapamiento de periodos, suma de pagos, devoluciones acumuladas y simultáneas, y trigger de historial con rollback. Además se añadieron 17 tests JUnit de integración (extra opcional de 1,5 puntos).
 
-**Pendientes declarados:** ejecutar las pruebas contra un servidor MySQL real (en este equipo no hay MySQL arrancado), subir el proyecto a Git y entregar el hash del commit, la interfaz gráfica Swing (extra opcional de 1 punto) y los puntos C9/C12 de la Fase 1 antigua.
+**Pendientes declarados:** ejecutar las pruebas y la interfaz contra un servidor MySQL real (en este equipo no hay MySQL arrancado), subir el proyecto a Git y entregar el hash del commit, y (si se quiere) los puntos C9/C12 de la Fase 1 antigua. Los dos extras opcionales ya están implementados (ver apartado 9).
 
 ---
 
@@ -263,4 +263,6 @@ La misma ruta (opción → Servicios → ReglasNegocio → DAO → MySQL → men
 ## 9. Extras opcionales
 
 - **JUnit 4 (1,5 puntos): implementado.** `PruebasIntegracion` tiene 17 pruebas de integración contra `gasolinera_test`; `@Before` reinicia la BD antes de cada prueba para que sean independientes del orden. Incluye operaciones válidas y rechazadas, triggers, rollback y concurrencia. Se ejecuta con `fase2/pruebas.bat`.
-- **Interfaz gráfica Swing (1 punto): pendiente.** Los servicios están separados del menú, así que una futura interfaz podría reutilizar `Servicios` sin duplicar lógica de negocio.
+- **Interfaz gráfica Swing (1 punto): implementada.** `fase2/src/gasolinera/VentanaGasolinera.java` añade una ventana con 4 pestañas (*Catálogo y precios*, *Tickets y pagos*, *Devoluciones*, *Gestión y demos*) que llama exactamente a los mismos métodos de `Servicios`, `ReglasNegocio` y `GasolineraDAO` que el menú: sin SQL ni reglas duplicadas. Muestra resultados en un área de texto y los rechazos con `JOptionPane`. Se abre con `fase2/interfaz_swing.bat`. Los dos extras están así completos (máximo 12,5 puntos si se demuestran los requisitos de la Fase 2).
+
+> Los pendientes que quedan no son de código del proyecto: arrancar MySQL para ejecutar pruebas y menú, hacer el commit y subir el hash, y (opcional) limpiar los dos detalles antiguos C9/C12 de la Fase 1 documentados en `CONTEXT2.md`.
